@@ -1,6 +1,6 @@
 'use strict';
 /* ===== Latihan ASAS Kelas 4 — aplikasi utama ===== */
-const URUTAN = ['akidah', 'quran', 'fikih', 'ski', 'bindo', 'sunda', 'inggris', 'mtk', 'ipas', 'pancasila', 'senbud'];
+const URUTAN = ['akidah', 'quran', 'fikih', 'ski', 'bindo', 'sunda', 'inggris', 'mtk', 'ipas', 'pancasila', 'senbud', 'pjok'];
 const KEY = 'asas4-v1', KEY_UJ = 'asas4-ujian';
 const ASAS_MULAI = new Date(2026, 10, 30), ASAS_AKHIR = new Date(2026, 11, 8, 23, 59);
 const JML_LATIH = 10;
