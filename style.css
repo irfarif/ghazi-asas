@@ -158,3 +158,6 @@ svg.gbr{display:block;margin:8px auto;max-width:100%}
 .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .15em;font-size:.95em}
 .frac>span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}
 .frac>span:last-child{padding:0 .2em}
+@font-face{font-family:"Uthmanic Hafs";src:url(https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2) format("woff2");font-display:swap}
+.ar.qr{font-family:"Uthmanic Hafs","Noto Naskh Arabic","Amiri",serif;font-size:1.7em;line-height:2.1}
+.op .ar.qr{font-size:1.5em}

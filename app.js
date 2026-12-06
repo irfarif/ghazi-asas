@@ -1,6 +1,6 @@
 'use strict';
 /* ===== Latihan ASAS Kelas 4 — aplikasi utama ===== */
-const URUTAN = ['akidah', 'quran', 'fikih', 'ski', 'bindo', 'sunda', 'inggris', 'mtk', 'ipas', 'pancasila', 'senbud', 'pjok'];
+const URUTAN = ['akidah', 'quran', 'fikih', 'ski', 'bindo', 'sunda', 'inggris', 'mtk', 'ipas', 'pancasila', 'senbud', 'pjok', 'tahfiz'];
 const KEY = 'asas4-v1', KEY_UJ = 'asas4-ujian';
 const ASAS_MULAI = new Date(2026, 10, 30), ASAS_AKHIR = new Date(2026, 11, 8, 23, 59);
 const JML_LATIH = 10;
@@ -123,6 +123,11 @@ function fmt(html) {
     .replace(/\[\[rect:(\d+):(\d+)\]\]/g, (_, n, k) => persegi(+n, +k));
 }
 const JENIS = { pg: 'Pilihan ganda', is: 'Isian', ur: 'Uraian' };
+const jenis = s => (M(s.m).jenis || {})[s.k[0]] || JENIS[s.t];
+function ringkasJenis(m, tebal) { // "20 pilihan ganda, 10 isian, 5 uraian" menurut bagian A/B/C
+  const bag = {}; m.soal.forEach(s => { const h = s.k[0]; (bag[h] = bag[h] || { lbl: jenis(s), k: new Set() }).k.add(s.k); });
+  return Object.keys(bag).sort().map(h => tebal ? `<b>${bag[h].k.size} ${bag[h].lbl.toLowerCase()}</b>` : `${bag[h].k.size} ${bag[h].lbl.toLowerCase()}`).join(', ');
+}
 const HURUF = 'ABCD';
 
 /* ---------- router ---------- */
@@ -200,7 +205,7 @@ function halMapel(mid) {
     <div class="card row" style="border-top:8px solid ${m.warna}">
       <span style="font-size:2.6rem">${m.ikon}</span>
       <div style="flex:1"><h2 style="margin:0">${esc(m.nama)}</h2>
-        <div class="muted small">${m.soal.length} soal latihan: ${jml('pg')} pilihan ganda, ${jml('is')} isian, ${jml('ur')} uraian</div></div>
+        <div class="muted small">${m.soal.length} soal latihan · ASAS: ${ringkasJenis(m)}</div></div>
     </div>
     <div class="card">
       <h3>📝 Simulasi ASAS</h3>
@@ -260,7 +265,7 @@ function halLatih(mid, bid) {
 function kepalaSoal(s, i, n) {
   const m = M(s.m);
   return `<div class="soalhead"><span class="pill">Soal ${i + 1} / ${n}</span><div class="prog"><i style="width:${i / n * 100}%"></i></div></div>
-    <div class="muted small">${esc(m.babMap[s.b]?.judul || '')} · ${JENIS[s.t]}</div>`;
+    <div class="muted small">${esc(m.babMap[s.b]?.judul || '')} · ${jenis(s)}</div>`;
 }
 function htmlOpsi(s, ord, pilih) {
   return `<div class="opsi">${ord.map((oi, j) => `<button class="op ${pilih === oi ? 'pilih' : ''}" data-oi="${oi}"><span class="h">${HURUF[j]}</span><span>${fmt(s.o[oi])}</span></button>`).join('')}</div>`;
@@ -375,7 +380,7 @@ async function halUjian(mid) {
     } else {
       const jml = t => m.soal.filter(s => s.t === t).map(s => s.k).filter((v, i, a) => a.indexOf(v) === i).length;
       app.innerHTML = `<div class="card stack"><h2>📝 Simulasi ASAS ${esc(m.nama)}</h2>
-        <p>Susunan soal: <b>${jml('pg')} pilihan ganda</b>, <b>${jml('is')} isian</b>, <b>${jml('ur')} uraian</b>, persis seperti kisi-kisi.</p>
+        <p>Susunan soal: ${ringkasJenis(m, true)}, persis seperti kisi-kisi.</p>
         <p class="muted">Kerjakan seperti ujian sungguhan: jawaban baru diperiksa setelah kamu menekan <b>Selesai</b>. Soal uraian nanti kamu nilai sendiri dengan contoh jawaban.</p>
         <h3>Pilih waktu</h3>
         <div class="row">${[60, 90, 120].map(x => `<button class="btn ${x === 90 ? '' : 'sec'}" data-d="${x}">${x} menit</button>`).join('')}</div></div>`;
@@ -396,12 +401,12 @@ function tampilUjian() {
   if (s.t === 'ur') body = `<div style="margin-top:14px"><textarea class="isi" id="jwb" placeholder="Tulis jawabanmu di sini">${esc(it.ans || '')}</textarea></div>`;
   let sek = '';
   const nomor = uj.items.map((x, j) => {
-    const awal = j === 0 || uj.items[j - 1].s.t !== x.s.t;
-    return (awal ? `</div><div class="seksi">${JENIS[x.s.t]}</div><div class="nomor">` : '') +
+    const awal = j === 0 || uj.items[j - 1].s.k[0] !== x.s.k[0];
+    return (awal ? `</div><div class="seksi">${jenis(x.s)}</div><div class="nomor">` : '') +
       `<button class="no ${x.ans != null && x.ans !== '' ? 'isi' : ''} ${j === uj.i ? 'kini' : ''}" data-j="${j}">${j + 1}</button>`;
   }).join('');
   app.innerHTML = `<div class="stack">
-    <div class="soalhead"><span class="pill">Soal ${uj.i + 1} / ${n} · ${JENIS[s.t]}</span><span class="timer" id="timer">⏱ ${fmtWaktu(sisaWaktu())}</span></div>
+    <div class="soalhead"><span class="pill">Soal ${uj.i + 1} / ${n} · ${jenis(s)}</span><span class="timer" id="timer">⏱ ${fmtWaktu(sisaWaktu())}</span></div>
     <div class="card"><div class="tanya">${fmt(s.q)}</div>${body}</div>
     <div class="aksi">
       <button class="btn sec" id="prev" ${uj.i === 0 ? 'disabled' : ''}>‹ Sebelumnya</button>
